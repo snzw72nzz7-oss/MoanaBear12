@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NBTI内驱力探险手册 · 发现你的冒险定位</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e9e5d8;
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, -apple-system, 'Roboto', sans-serif;
+            padding: 24px 16px;
+            color: #2e2a24;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fffef7;
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 更多冒险装饰 */
+        .container::before {
+            content: "✨ 🍃 🧭 🌟 🐎 🌊 🪨 🌙";
+            font-size: 2rem;
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            opacity: 0.25;
+            pointer-events: none;
+            white-space: pre;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1c587a 0%, #5e4b3d 100%);
+            padding: 32px 28px 28px;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        /* 去掉“25道温和提问” */
+        .header p {
+            display: none;
+        }
+
+        .leaf-icon {
+            position: absolute;
+            bottom: 8px;
+            right: 20px;
+            font-size: 2.5rem;
+            opacity: 0.2;
+            transform: rotate(10deg);
+        }
+
+        .name-area {
+            background: #fdf9f0;
+            margin: 20px 24px 0 24px;
+            padding: 14px 20px;
+            border-radius: 40px;
+            border: 1px solid #d9cfb5;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 12px;
+        }
+        .name-area label {
+            font-weight: 600;
+            color: #5e4b3d;
+            font-size: 1rem;
+        }
+        .name-area input {
+            flex: 2;
+            min-width: 160px;
+            background: white;
+            border: 1px solid #cbc4b1;
+            border-radius: 60px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            color: #2e2a24;
+            outline: none;
+            transition: 0.2s;
+        }
+        .name-area input:focus {
+            border-color: #808e5d;
+            box-shadow: 0 0 0 2px rgba(128,142,93,0.2);
+        }
+        .name-note {
+            font-size: 0.7rem;
+            color: #8f7e6b;
+            margin-left: auto;
+        }
+
+        .question-area {
+            padding: 28px 24px 20px;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border-radius: 28px;
+            margin-bottom: 20px;
+            padding: 18px 22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #e2ddcd;
+            transition: all 0.2s;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c4b3f;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .opt-btn {
+            flex: 1;
+            min-width: 70px;
+            text-align: center;
+            background: #f4f1e8;
+            border-radius: 40px;
+            padding: 10px 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4a3e32;
+            border: 1px solid #d9cfb5;
+            transition: all 0.15s;
+        }
+
+        .opt-btn.selected {
+            background: #808e5d;
+            border-color: #5e6b42;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .opt-btn:hover:not(.selected) {
+            background: #e3dbc8;
+        }
+
+        .submit-btn {
+            background: #5e4b3d;
+            color: #fff4e4;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            margin: 28px 0 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .submit-btn:hover {
+            background: #1c587a;
+            transform: scale(0.98);
+        }
+
+        .result {
+            background: #faf7ef;
+            border-top: 3px solid #bbb591;
+            padding: 30px 28px;
+            display: none;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 36px;
+            padding: 28px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.05);
+        }
+
+        .type-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .type-badge {
+            display: inline-block;
+            background: #2c4b3f;
+            color: #ffefcf;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+            font-size: 1.8rem;
+            line-height: 1.2;
+        }
+        .role-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 8px 0 6px;
+            color: #1c587a;
+        }
+        .role-name, .type-badge {
+            font-size: 1.8rem;
+        }
+        @media (max-width: 550px) {
+            .role-name, .type-badge {
+                font-size: 1.4rem;
+            }
+        }
+
+        .core-trait {
+            font-style: italic;
+            color: #808e5d;
+            margin-bottom: 24px;
+            border-left: 4px solid #cbc4b1;
+            padding-left: 16px;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin: 24px 0 14px 0;
+            font-size: 1.2rem;
+            border-left: 5px solid #bbb591;
+            padding-left: 12px;
+            color: #5e4b3d;
+        }
+
+        .dimension-chart {
+            margin: 20px 0;
+        }
+        .dim-row {
+            margin-bottom: 22px;
+        }
+        .dim-label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            color: #2c4b3f;
+        }
+        .bar-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .bar-side-letter {
+            font-weight: 800;
+            font-size: 1.1rem;
+            width: 28px;
+            text-align: center;
+            color: #1c587a;
+        }
+        .bar-bg {
+            flex: 1;
+            background: #e8e2d4;
+            border-radius: 30px;
+            height: 32px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bar-fill {
+            background: #808e5d;
+            height: 100%;
+            width: 0%;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            transition: width 0.2s;
+        }
+        .dim-comment {
+            font-size: 0.85rem;
+            color: #4e5b44;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .scene-list {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            margin: 20px 0 16px;
+        }
+        .scene-block {
+            background: #fdfaf2;
+            border-radius: 28px;
+            padding: 20px 24px;
+            border: 1px solid #e2d7c2;
+            line-height: 1.55;
+            letter-spacing: 0.01em;
+        }
+        /* 场景标题字体大小与“内驱力表现·四种场景”一致 */
+        .scene-title {
+            font-weight: 700;
+            color: #1c587a;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+        .scene-sub {
+            font-size: 0.9rem;
+            color: #7e6a56;
+            margin-bottom: 14px;
+            border-left: 3px solid #cbc4b1;
+            padding-left: 12px;
+        }
+        .scene-desc {
+            font-size: 1rem;
+            color: #2e2a24;
+        }
+
+        .suffix-note {
+            background: #fff1dc;
+            padding: 14px 18px;
+            border-radius: 60px;
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 20px;
+            color: #8f7e6b;
+            border-top: 1px solid #e2d7c2;
+        }
+
+        @media (max-width: 650px) {
+            .options {
+                gap: 6px;
+            }
+            .opt-btn {
+                font-size: 0.7rem;
+                padding: 6px 2px;
+            }
+            .bar-side-letter {
+                font-size: 0.9rem;
+                width: 22px;
+            }
+            .scene-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🧭 NBTI 内驱力探险手册</h1>
+        <div class="leaf-icon">🍃✨🌟</div>
+    </div>
+
+    <div class="name-area">
+        <label>🌟 你的名字（选填）</label>
+        <input type="text" id="userName" maxlength="20" placeholder="例如: 林克 / 塞尔达">
+        <span class="name-note">最多20个字符</span>
+    </div>
+
+    <div class="question-area" id="questionArea"></div>
+    <div class="result" id="resultArea"></div>
+    <footer>⋆｡°✩ 根据真实感受选择，每一份答案都是探索自己的藏宝图 ✩°｡⋆</footer>
+</div>
+
+<script>
+    // ---------- 25道题 (修改第12题的表述) ----------
+    const rawQuestions = [
+        { text: "当我投入一件喜欢的事情时，会忘记时间，全心沉浸其中。", dim: 0, reverse: false },
+        { text: "我决定做一件事，更多是因为自己发自内心愿意，而不是别人要求我这么做。", dim: 1, reverse: false },
+        { text: "遇到学习或工作中的困难，我反而觉得挺有趣的，愿意多花时间探索。", dim: 2, reverse: false },
+        { text: "我很少困惑“为什么我要做这个”，因为我的方向感比较清晰。", dim: 1, reverse: false },
+        { text: "我会主动给自己设立小步骤或小目标，一步一步去完成。", dim: 3, reverse: false },
+        { text: "有时候我感觉自己是被推着完成作业或任务，不太情愿。", dim: 0, reverse: true },
+        { text: "我相信自己有能力掌握新知识或新技能。", dim: 2, reverse: false },
+        { text: "即使没有考试或外部压力，我也会主动学一些自己好奇的东西。", dim: 3, reverse: false },
+        { text: "接触到新知识时，我常常感到兴奋和好奇。", dim: 0, reverse: false },
+        { text: "我偶尔会拖延，直到截止日期快到了才匆忙完成。", dim: 4, reverse: true },
+        { text: "我会觉得一部分课程或任务对我未来帮助不大，所以提不起劲。", dim: 3, reverse: true },
+        { text: "我愿意主动询问别人认为我做得如何，希望能因此变得更好。", dim: 2, reverse: false },  // 修改后的表述
+        { text: "遇到弄不明白的问题，我心里会燃起“一定要搞懂”的念头。", dim: 2, reverse: false },
+        { text: "面对学业或任务，有时候会感到焦虑或烦躁。", dim: 4, reverse: true },
+        { text: "我倾向于把任务看作展示自己能力的机会，而不是负担。", dim: 3, reverse: false },
+        { text: "我有点难说清自己真正的目标，常常跟着外界安排走。", dim: 1, reverse: true },
+        { text: "做需要持续投入的事情时，我能保持专注，不太容易分心。", dim: 4, reverse: false },
+        { text: "偶尔会感到“什么都不想做”，有点无力。", dim: 4, reverse: true },
+        { text: "我学习的动力主要来自对某个领域本身的热爱。", dim: 0, reverse: false },
+        { text: "做重要决定（比如选课、专业）时，我更倾向听从自己内心的声音。", dim: 1, reverse: false },
+        { text: "当我按照自己的想法安排时间时，会感到充满活力。", dim: 1, reverse: false },
+        { text: "即使进步很慢，我也能因为小小的成就感而开心。", dim: 2, reverse: false },
+        { text: "我觉得自己正在做的许多事，和我的价值观是吻合的。", dim: 3, reverse: false },
+        { text: "在团队中，我能感受到被同伴支持和理解。", dim: 4, reverse: false },
+        { text: "失败不会让我完全否定自己，我仍然愿意再试一次。", dim: 4, reverse: false }
+    ];
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    const questions = shuffleArray([...rawQuestions]);
+    let answers = new Array(questions.length).fill(3);
+
+    function renderQuestions() {
+        const container = document.getElementById('questionArea');
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${idx+1}. ${q.text}`;
+            card.appendChild(qText);
+            const optsDiv = document.createElement('div');
+            optsDiv.className = 'options';
+            const labels = ['完全不符合', '不太符合', '中立', '比较符合', '完全符合'];
+            for(let val=1; val<=5; val++) {
+                const btn = document.createElement('div');
+                btn.className = 'opt-btn';
+                btn.innerText = labels[val-1];
+                if(answers[idx] === val) btn.classList.add('selected');
+                btn.addEventListener('click', () => {
+                    answers[idx] = val;
+                    Array.from(optsDiv.children).forEach(c => c.classList.remove('selected'));
+                    btn.classList.add('selected');
+                });
+                optsDiv.appendChild(btn);
+            }
+            card.appendChild(optsDiv);
+            container.appendChild(card);
+        });
+        const submitBtn = document.createElement('button');
+        submitBtn.className = 'submit-btn';
+        submitBtn.innerHTML = '✨ 绘制我的冒险图鉴 ✨';
+        submitBtn.addEventListener('click', computeAndShow);
+        container.appendChild(submitBtn);
+    }
+
+    function computeScores() {
+        let dimSums = [0,0,0,0,0];
+        let dimCounts = [0,0,0,0,0];
+        for(let i=0; i<questions.length; i++) {
+            let score = answers[i];
+            if(questions[i].reverse) score = 6 - score;
+            const d = questions[i].dim;
+            dimSums[d] += score;
+            dimCounts[d]++;
+        }
+        let avg = dimSums.map((s,i) => s / dimCounts[i]);
+        const highLetters = ['I','A','S','V'];
+        const lowLetters = ['D','C','L','N'];
+        let letters = [];
+        for(let d=0; d<4; d++) {
+            if(avg[d] >= 3.0) letters.push(highLetters[d]);
+            else letters.push(lowLetters[d]);
+        }
+        const typeCode = letters.join('');
+        let suffix = '';
+        if(avg[4] >= 3.5) suffix = '-R';
+        else if(avg[4] <= 2.4) suffix = '-F';
+        else suffix = '-M';
+        return { avg, typeCode, suffix, letters };
+    }
+
+    function getLevel(score) {
+        if(score >= 4.0) return '充盈';
+        if(score >= 3.5) return '饱满';
+        if(score >= 2.5) return '中等';
+        if(score >= 1.5) return '待醒';
+        return '沉睡';
+    }
+
+    function getDimensionComment(dim, score) {
+        const level = getLevel(score);
+        if(dim === 0) {
+            if(score >= 4.0) return `${level}：你能在许多事情中感受到纯粹的快乐，做事的起点往往是“我想”；不过，这种强烈的兴趣有时会让你忽视那些不那么有趣但必须完成的事务。`;
+            if(score >= 3.5) return `${level}：你对大部分事情能保持好奇和投入，日常中常能尝到乐趣；但偶尔也会觉得某些重复性任务索然无味，需要刻意调动自己。`;
+            if(score >= 2.5) return `${level}：你对部分事物有兴趣，却谈不上热爱，有时做事只是因为“该做”；这种不温不火的状态容易让你在遇到困难时缺少坚持下去的冲动。`;
+            if(score >= 1.5) return `${level}：你很少能从正做的事情中收获愉悦，很多时候像是机械地完成任务；不过，你依然保留着一丝对新鲜事物的微弱好奇心。`;
+            return `${level}：你几乎感受不到做任何事情的快乐，生活像被抽走了色彩；然而这并不代表你天生冷漠，只是兴趣的火种暂时被掩埋了。`;
+        }
+        if(dim === 1) {
+            if(score >= 4.0) return `${level}：你习惯按自己的意愿做决定，很少被外界裹挟，行动轻盈而自洽；但过于坚持自我，有时会让你错过来自他人的有用建议。`;
+            if(score >= 3.5) return `${level}：你在大多数情况下能遵从内心，面对选择时有自己的主见；可当外部压力增大时，你偶尔也会不自觉地迎合他人期待，事后感到一丝不甘。`;
+            if(score >= 2.5) return `${level}：你的选择常常是内外妥协的结果，有时听自己的，有时听别人的；这种摇摆不定会让你在行动后不太确定“这究竟是不是我想要的”。`;
+            if(score >= 1.5) return `${level}：你经常感觉自己的生活被别人或环境推着走，自己的声音很弱；但你也曾在某些瞬间产生过“我想自己做决定”的念头，只是还没付诸行动。`;
+            return `${level}：你几乎完全服从于外界安排，很少思考自己真正想要什么；然而这种顺从并不等于内心认同，只是长期习惯了放弃选择权。`;
+        }
+        if(dim === 2) {
+            if(score >= 4.0) return `${level}：你对自己解决问题的能力充满信心，乐于迎接挑战并从中成长；但偶尔会因为过于自信而低估任务难度，摔一些本可避免的跟头。`;
+            if(score >= 3.5) return `${level}：你在熟悉的领域比较有把握，面对适度的挑战也能从容应对；可是一旦遇到超出经验范围的高难度任务，心里难免打鼓，倾向选择更安全的路径。`;
+            if(score >= 2.5) return `${level}：你对自己的能力没有太多把握，但也没有完全否定，做事情时会有些犹豫；这种不确定感会让你在开始前消耗额外的心力去说服自己“试试看”。`;
+            if(score >= 1.5) return `${level}：你常常怀疑自己是否做得到，面对困难容易先想到逃避；不过，你依然保留着“也许我可以”的微弱念头，只是需要更多小成功来滋养它。`;
+            return `${level}：你对自己的能力几乎不抱信心，遇到稍有挑战的事情就想放弃；但这不代表你没有潜力，只是太久没有尝到过“我能行”的滋味了。`;
+        }
+        if(dim === 3) {
+            if(score >= 4.0) return `${level}：你能清楚地看到自己所做之事与内心价值观的联结，行动充满意义感；然而有时你会过于执着“必须有意义”，反而让小事也变得沉重。`;
+            if(score >= 3.5) return `${level}：你大部分时候能感受到事情的价值，知道自己为什么而做；但当事情变得琐碎或长期看不到成果时，你偶尔会陷入“这有什么用”的迷茫。`;
+            if(score >= 2.5) return `${level}：你对自己的行动意义缺乏清晰的认识，时而觉得有用，时而觉得虚无；这种模糊的状态会让你难以对某件事保持长久的投入。`;
+            if(score >= 1.5) return `${level}：你很难将正在做的事情与深层的意义联系起来，常常觉得“做了也改变不了什么”；但偶尔看到某些榜样或故事时，你心里还是会泛起一丝波澜。`;
+            return `${level}：你几乎找不到任何行动的意义，很多事情在你眼里都是空洞的；然而这种淡漠更像是一种疲惫过后的自我保护，而不是你真正的本质。`;
+        }
+        return '';
+    }
+
+    // 完整角色图鉴 (16种)
+    const roleMap = {
+        'IASV': { name:'雷鸣战士', trait:'自带发动机，享受挑战与意义', character:'林克 (塞尔达传说)', scenes: {
+            life: '你把叠被子都叠出仪式感，像在给第二天上膛。这种纪律让你能量满格，但偶尔会忘了营火是用来躺平的——连休假都要跑五公里，队友看了都替你累。试着把“什么都不做”也写进日程表。',
+            work: 'Boss一出你就冲上去，不等号角响。你享受碾压困难的快感，但也常因为冲太猛把队友甩在后面。回头看看，偶尔留一个怪给别人练手，团队反而更稳。',
+            social: '你不需要刻意社交，强者自带篝火。人们自然被你的行动力吸引，但也会觉得“和他组队压力好大”。下次打完副本，可以主动问一句“刚才你有没有被卡住的地方”。',
+            play: '你的好奇心像野火，点哪烧哪，总是能发现隐藏的风景。可一旦烧起来就忘了时间，经常饿着肚子逛到天黑。定个闹钟不是扫兴，是保护你的探险里程。'
+        } },
+        'IASN': { name:'炎龙骑士', trait:'能力精湛，却偶尔迷失意义之海', character:'迪卢克 (原神)', scenes: {
+            life: '你会高效率地完成所有生活琐事，像在执行任务清单，然后立刻跳进下一件事。很少停下来闻闻咖啡香，因为觉得“没用”。其实那些没用的小确幸，恰好是防止倦怠的药剂。',
+            work: '你是那种“打完Boss却不捡装备”的人——任务完成，空虚随之而来。不是不厉害，而是你总在问“这有什么意义”。试着在接任务前写一句“这个任务如何帮我成为想成为的人”，把意义提前装进背包。',
+            social: '你社交时开朗大方，像请全队喝酒的游侠，但从不透露自己的下一站。这种距离感让你安全，却也让你缺少了能说真话的战友。偶尔暴露一点脆弱，关系反而更深。',
+            play: '你对新东西总是快速尝试又快速离开，像蜻蜓点遍每片荷叶。涉猎广是你的优势，但如果你真想体验“精通”的快乐，请选一个领域，给自己100小时的契约。'
+        } },
+        'IALV': { name:'疾风游侠', trait:'热情与梦想丰满，能力暂未跟上', character:'芭芭拉 (原神)', scenes: {
+            life: '你的营火周围经常堆满没洗的锅和半干的衣服，因为你总急着“去追风”。随性是种自由，但秩序崩塌后的焦虑会让你跑不动。每天只花5分钟整理一个角落，就能让你找到袜子。',
+            work: '你脑中有一万种精妙的攻略，手却总在第一个怪面前翻车。热情和意义感满分，但技能等级还没跟上。把大Boss拆成“每天砍5分钟的小树精”，积累小胜比一次大招更重要。',
+            social: '你是营火旁的理想家，分享宏大的探险计划时眼睛发光。可下次见面你又换了新梦想，队友会有点跟不上。找个“地图记录员”搭档，你指方向，他记路径，互相补位。',
+            play: '这才是你的主场！你在兴趣草原上狂奔，哪怕技能磕绊也乐在其中。唯一的风险是会沉迷到忘记吃饭。把你的一个小发现做成纪念品（画、笔记、视频），让冒险留下脚印。'
+        } },
+        'IALN': { name:'寒冰射手', trait:'兴趣四溅，却难有深入与方向', character:'丘丘人 (塞尔达)', scenes: {
+            life: '你今天兴致来了做大餐，明天连碗都不想洗。兴趣像流星一样闪一下就没了，生活跟着忽明忽暗。把最讨厌的日常任务游戏化：比如刷牙时听一首歌，刷完给自己画颗星。',
+            work: '开局总是热血沸腾，打到一半就冷却，最后赶着deadline交卷。你需要的是“责任搭子”——每天只向对方汇报“我今天完成了最微小的哪一步”，让外部张力帮你锁住后劲。',
+            social: '你三句话不离最近的新爱好，朋友觉得你有趣但也心累。你像烟花，绚烂但短暂。练习“三问一答”：每说自己一个新东西后，连续问对方三个关于他的问题，把烟花变成篝火。',
+            play: '你是兴趣世界的顽童，什么都摸一下就跑，因为害怕深入后发现“我没天赋”。这种轻松让你没有压力，但你永远尝不到“精通”的深层快乐。选一个爱好，承诺只完成一个迷你作品即可。'
+        } },
+        'ICSV': { name:'钢铁守卫', trait:'兴趣不弱但习惯听令，自主时茫然', character:'诺艾尔 (原神)', scenes: {
+            life: '你把生活排得像行军表，几点起床几点吃饭钉死不动。稳定是好事，但一放假你就空虚得不知道干什么。每周主动打破一次常规，比如“今晚吃从未尝过的食物”，给秩序留个呼吸口。',
+            work: '给你明确指令，你就是最可靠的盾；但若让你自己定方向，你会原地打转。这不是能力问题，是自主决策的肌肉长期没练。从微小自主开始：下次开会时主动提一条建议，不论对错。',
+            social: '在熟悉的小队里你是铁卫，别人指哪你挡哪；可一到陌生篝火旁，你就变成了哑巴。提前准备三个“社交起手式”问题（如“你最近玩什么游戏”），像带初级药水一样带着。',
+            play: '你很少自己走进旷野，因为“没人告诉我那里好玩”。偶尔被朋友拉去也能发现乐趣，但从不单独出发。给自己一张“自由探索券”，每周必须独自做一件无目标的小事。'
+        } },
+        'ICSN': { name:'地脉守护', trait:'有能力有责任心，却缺少自我主张', character:'钟离 (原神)', scenes: {
+            life: '你的日常像编程好的NPC，几点吃饭几点运动精准如钟。秩序给你安全感，但也让你活成了齿轮。在日行程序中嵌入一个“随机事件”，比如“今天换只手刷牙”，唤醒一点惊讶。',
+            work: '你是最稳的执行者，上级给的任务从不打折，也从不问“为什么做”。可靠是美德，但被动让你容易被利用。每次执行前在心里问：“如果我是队长，我会改哪1%？”只改一点点也行。',
+            social: '你性格直，容易被人带节奏，朋友说“A不好”你也跟着讨厌A。好相处但缺少主见。对任何热门观点，先等24小时再表态，给自己留出消化空间。',
+            play: '你几乎不去旷野，觉得那是“浪费时间”。只有被明确邀请才去，且全程期待别人带路。把旷野时间也列入日程：比如“周六下午2-3点，不许看屏幕，随便做什么”。'
+        } },
+        'ICLV': { name:'暗影法师', trait:'怀揣意义与兴趣，能力尚弱且被动', character:'莫娜 (原神)', scenes: {
+            life: '你的营火常要别人帮忙点，自己连打火石都懒得拿，因为心里默认“反正我也做不好”。从极致微小任务开始：今天只洗一个碗，然后对自己说“我做到了”。',
+            work: '你喜欢听讲座、看攻略，但一到实战就手抖，怕“做出来太烂”。理论知识丰富，但行动恐惧缠身。使用“烂开始原则”：告诉自己“第一版就是用来扔的”，先做5分钟再说。',
+            social: '你是篝火旁的倾听者，擅长提供情绪支持，却很少主动发起活动。共情力强，但也容易变成情绪垃圾桶。每周练习发起一次最小社交，如“一起喝奶茶”，被拒也没关系。',
+            play: '你对兴趣充满幻想，但常停在“看别人玩”的层面，因为实操会带来挫败。选一个最简单的兴趣分支（如临摹一个简笔画），完成后拍照留念，积累“我可以”的证据。'
+        } },
+        'ICLN': { name:'混沌术士', trait:'兴趣汹涌，却无序、无力、无方向', character:'派蒙 (原神)', scenes: {
+            life: '你的营地像刚打过仗，外卖盒和衣服堆成山，而你认为“整理会扼杀灵感”。随性是天赋，但混乱也会反噬。把整理变游戏：每天只归位一样东西，把它擦亮。',
+            work: '你开场暴风吸入知识，然后迅速跳去新坑，像松鼠存了一仓库的坚果却不吃。优势是快速扫盲，劣势是永远浅尝。建立“不能跳”机制：学完一章必须做完三道题才能开新坑。',
+            social: '朋友们觉得你有趣但也累，因为你情绪起伏大，依赖别人给你回血。真诚是你的优点，但别把朋友当无限血包。给自己建个“电量表”，低于20%时主动说“我需要充电”。',
+            play: '你是浪人，每个营地待三天就流浪，因为停留可能暴露你的无能。眼界开阔但没有归属。选一个社区（游戏公会、读书会），承诺待满一个月，允许自己菜。'
+        } },
+        'DASV': { name:'秩序审判', trait:'冷峻高效，目标清晰却少温情', character:'杰洛特 (巫师3)', scenes: {
+            life: '你的生活极简到像苦行僧，吃什么穿什么都有公式，因为你觉得“多余选择消耗战力”。高效但缺少烟火气。每周引入一个“低效却愉悦”的小物件，比如一支彩色钢笔，只用来写日记。',
+            work: '你是任务粉碎机，目标明确就冷血执行。精准狠，但容易忽略过程中的情感。重大决策前，强制加入“同理心两分钟”，闭眼想象任务对最小个体的影响。',
+            social: '你不喜欢社交，但会像完成支线任务一样应酬，因为觉得“感情用事是弱点”。不拖泥带水，但关系也很浅。对一位同事偶尔问一句“你周末过得怎么样”，不期待长聊。',
+            play: '你几乎不漫游，认为那是“不务正业”。只有确凿收益才会探索。把旷野时间定义为“战略侦察”，每月两小时允许自己完全无目的地浏览。'
+        } },
+        'DASN': { name:'磐石铁卫', trait:'自主且有能力，却失去了热忱与意义感', character:'遗迹守卫 (原神)', scenes: {
+            life: '你的日常像流水线，起床吃饭睡觉毫无起伏，因为你已经很久没有“想做”的冲动。稳定但不犯错，可存在感越来越薄。每天做一件“不知道为什么就是想做”的小事，比如绕路看一朵云。',
+            work: '你完成任务准确但毫无热情，像一台机器。内在奖励回路休眠了。每完成一个任务，强制自己用一句话描述“这个任务与我的长远目标有什么微弱联系”，硬搭一根线。',
+            social: '你礼貌疏离，像旅店沉默的过客，因为你觉得没人在乎你。避免冲突但孤独侵蚀。加入一个兴趣小圈子（如徒步群），只参与活动不聊天，先物理在场。',
+            play: '你连漫游都带着“这有什么用”的审视，因为忘记了无目的快乐。找一件小时候喜欢但被说“没用”的事（如看蚂蚁搬家），重新做10分钟，不许评价。'
+        } },
+        'DALV': { name:'星辰圣职', trait:'怀抱价值与使命，却缺乏兴趣和胜任力', character:'芙宁娜 (原神)', scenes: {
+            life: '你把日常起居压缩到最小，认为“时间要花在更有意义的事上”。结果营火越来越冷，你越来越累。把“照顾自己”列为最高优先级的使命，每天优先完成吃饭睡觉运动。',
+            work: '你专挑“有意义但吃力”的任务，常超出能力，因为你相信“艰难才是价值的证明”。道德感强但能力错配。学习“成长型拆解”：把大意义切成今天能轻松完成的子任务，哪怕只推进1%。',
+            social: '你喜欢深聊人生意义，容易让只想闲聊的朋友压力大。真诚深刻但常不合时宜。建立话题分级，对普通朋友先聊天气和游戏，等对方主动深入再换档。',
+            play: '你连漫游都带着使命感，很少纯粹玩耍，因为觉得“享乐可耻”。充实但缺少真放松。每周安排一次“无罪恶感漫游”，做什么都行，结束后不许评价。'
+        } },
+        'DALN': { name:'虚空独行', trait:'只有自由意志，其余几乎空无', character:'流浪者散兵 (原神)', scenes: {
+            life: '你的生活像飘浮的碎片，无固定作息，因为找不到值得锚定的点。绝对自由但失重。只锚定一件事：每天同一时间喝一杯水，坚持21天，不求更多。',
+            work: '你常裸考裸奔，因为“反正准备了也做不好”。不抱期望就不失望，但自证预言成真。每次任务前只承诺“我花10分钟看一眼”，完成后就停，不要求完成。',
+            social: '你像隐士，几乎不主动联系，因为觉得“没人需要我”。独立但孤独。加入一个“沉默打卡群”，每天只发一个表情包，不要求互动，只要求在场。',
+            play: '你偶尔无目的地刷手机，但很少投入兴趣，因为“没意思”。从感官开始：找一种你喜欢的味道（咖啡、草香），每天专门闻一次，重建与世界的连接。'
+        } },
+        'DCSV': { name:'惩戒射手', trait:'被外部驱动，但能力扎实且有目标意义', character:'夜兰 (原神)', scenes: {
+            life: '你把营火打理得井井有条，像执行命令一样，因为“不这样做会挨骂”。生活有底线但内心压抑。每周做一件“不被要求但你喜欢”的小事，比如买一朵花放桌上，不说理由。',
+            work: '你是完美螺丝钉，上级给多少任务就完成多少，从不讨价。高效服从但失去主动性。每次接任务时问一句“能否给我一个调整空间的小选项”，从小事练习表达。',
+            social: '你是老好人，永远迎合他人，从不说“不”，因为害怕冲突。人缘不差但没有边界。练习说“让我想想”代替直接答应，为自己争取24小时缓冲。',
+            play: '你很少主动去旷野，除非别人约。即使去了也忍不住问“接下来做什么”。给自己一个“不设目的”的时间块，哪怕只是坐在路边看来往的人，不评价。'
+        } },
+        'DCSN': { name:'秘法咒士', trait:'只剩一点胜任感，内心荒芜', character:'丘丘人弓箭手', scenes: {
+            life: '你的营火勉强不灭，吃饭睡觉像完成任务，没有享受也没有厌恶。消耗低，但生命体验稀薄。每天选一个感官（味觉、触觉），专注体验一分钟，比如认真吃第一口饭。',
+            work: '你勉强完成任务，但从来不多做一分，因为“多做也不会多给”。边界清楚但能力停滞。每周选一个任务，问自己“如果这是我的作品，我会多改一个什么地方”，只改一处。',
+            social: '你在人群中几乎隐形，聚会角落里的背景板，因为觉得自己“没什么值得说的”。不惹事但被遗忘。下次集体讨论时只说一句“我同意前面，另外补充一点……”，重复也可以。',
+            play: '你对任何事物都提不起兴趣，连游戏都开自动模式。多巴胺系统疲劳了。从身体先动：出门走5分钟，不要求任何兴趣，只要求物理移动。'
+        } },
+        'DCLV': { name:'圣光牧师', trait:'满心意义感，却无力实践', character:'琴 (原神)', scenes: {
+            life: '你把营火的柴都分给别人取暖，自己只留一小块，经常冻醒。相信“牺牲是美德”，让人感动但把自己烧干。把“自我关怀”写在待办第一条，做完才能帮别人。',
+            work: '你专挑利他型任务（照顾他人、公益），但常做到崩溃，因为能力不足却不愿求助。富有同情心但过度负责。接任务前先问“我能独自完成80%吗？”，不能就立刻请求支援。',
+            social: '你是朋友圈的树洞，总在倾听安慰，很少分享自己的疲惫。给予温暖但情绪透支。设立“情绪兑换券”：每倾听别人1小时，兑换一个“被人倾听1小时”的权利，主动使用。',
+            play: '你倾向治愈系内容（动物、自然、温情故事），且容易共情过度。内心柔软但易被淹没。建一个“正能量收藏夹”，只存三个能快速治愈你的短内容，低落时只允许看这三样。'
+        } },
+        'DCLN': { name:'暗蚀守卫', trait:'各维度沉睡，内驱力休眠', character:'被腐蚀的守护者 (塞尔达)', scenes: {
+            life: '你的营火几乎熄灭，床以外都是远方，连呼吸都累。这不是懒，是长期能量枯竭。每天只做“晒太阳5分钟”，同时优先寻求专业帮助（咨询师或医生）。',
+            work: '你对任何任务都感到巨大无力，常常缺勤或直接放弃。启动能耗超过剩余电量。把目标降为“今天只做一件事”，且可以只是“下床刷牙”，完成后给自己一颗星。',
+            social: '你逐渐自我封闭，不回消息不接电话，因为怕别人看到你的状态。不打扰但孤立加剧。找一个相对信任的人，发一条“我在低谷，不用回复，只想让你知道”，只发这一条。',
+            play: '你很久没有“因为想做而做”的事了，连打开游戏都是负担。放弃寻找意义，先从感官刺激开始：吃一种很久没吃过的糖果，听一首十年前的歌，只体验，不思考。'
+        } }
+    };
+
+    const suffixDesc = {
+        '-R': '就像淬过火的利刃，你是具有极高韧性的人，即使卷刃也能重新磨砺。压力面前，你会越战越韧。',
+        '-M': '就像一座需要定期校准的钟摆，你依靠稳定的节奏来维持能量。波动太大时容易失准，但只要找回节拍，就能持续摆动下去。',
+        '-F': '就像一颗蛋壳，你天生柔软，轻微的碰撞就可能留下痕迹。但柔软不是缺点，它让你更懂得保护自己，也更需要被温柔托住。'
+    };
+
+    function computeAndShow() {
+        const { avg, typeCode, suffix, letters } = computeScores();
+        const role = roleMap[typeCode] || roleMap['DCLN'];
+        const suffixText = suffixDesc[suffix];
+        
+        let userName = document.getElementById('userName').value.trim();
+        if (userName.length > 20) userName = userName.slice(0,20);
+        const namePrefix = userName ? `${userName} 的冒险家定位是` : '冒险家定位';
+
+        let barsHtml = '';
+        const dimNames = ['兴趣与乐趣', '自主选择感', '胜任感与挑战', '价值认同'];
+        const lowLetterMap = ['D','C','L','N'];
+        const highLetterMap = ['I','A','S','V'];
+        for(let d=0; d<4; d++) {
+            const score = avg[d];
+            const percent = Math.round((score / 5) * 100);
+            const leftLetter = lowLetterMap[d];
+            const rightLetter = highLetterMap[d];
+            barsHtml += `
+                <div class="dim-row">
+                    <div class="dim-label">${dimNames[d]}</div>
+                    <div class="bar-container">
+                        <div class="bar-side-letter">${leftLetter}</div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: ${percent}%;">${percent}%</div>
+                        </div>
+                        <div class="bar-side-letter">${rightLetter}</div>
+                    </div>
+                    <div class="dim-comment">✨ ${getDimensionComment(d, score)}</div>
+                </div>
+            `;
+        }
+
+        const scenes = role.scenes;
+        const resultDiv = document.getElementById('resultArea');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '';
+        const card = document.createElement('div');
+        card.className = 'result-card';
+        card.innerHTML = `
+            <div class="type-header">
+                <span class="type-badge">${typeCode}${suffix}</span>
+                <span style="font-size:0.85rem;">🗺️ ${namePrefix}</span>
+            </div>
+            <div class="role-name">⚔️ ${role.name}</div>
+            <div class="core-trait">「 ${role.trait} 」</div>
+            <div><span class="section-title">🎮 代表角色</span> <span style="color:#1c587a;">${role.character}</span></div>
+            <div class="section-title">📊 内驱力刻度 · 四维之力</div>
+            ${barsHtml}
+            <div class="section-title">🏕️ 内驱力表现 · 四种场景</div>
+            <div class="scene-list">
+                <div class="scene-block">
+                    <div class="scene-title">🔥 营火日常</div>
+                    <div class="scene-sub">（当面对每天重复的生活小事，如吃饭、打扫、规律作息）</div>
+                    <div class="scene-desc">${scenes.life}</div>
+                </div>
+                <div class="scene-block">
+                    <div class="scene-title">⚔️ 副本攻坚</div>
+                    <div class="scene-sub">（当接到外界必须完成的任务，如考试、工作、项目截止）</div>
+                    <div class="scene-desc">${scenes.work}</div>
+                </div>
+                <div class="scene-block">
+                    <div class="scene-title">🏮 驿站相逢</div>
+                    <div class="scene-sub">（当处于人际互动或团队合作中，如聚会、讨论、协作）</div>
+                    <div class="scene-desc">${scenes.social}</div>
+                </div>
+                <div class="scene-block">
+                    <div class="scene-title">🌄 旷野漫游</div>
+                    <div class="scene-sub">（当自由探索真正感兴趣的事，无压力地玩耍或钻研）</div>
+                    <div class="scene-desc">${scenes.play}</div>
+                </div>
+            </div>
+            <div class="suffix-note"><strong>🔮 后缀 · ${suffix}</strong><br>${suffixText}</div>
+        `;
+        resultDiv.appendChild(card);
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    renderQuestions();
+</script>
+</body>
+</html>
